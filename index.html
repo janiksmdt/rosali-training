@@ -283,6 +283,7 @@ function finish(){
   S.sessions.push({day:c.day,date:c.date,min:dur,ex:c.ex.map(e=>({id:e.id,dev:e.dev,min:e.min,max:e.max,sets:e.sets}))});
   S.cur=null;save();stopTimer();keepAwake(false);
   summary={day:c.day,recs,dur,sets:c.ex.reduce((a,e)=>a+e.sets.filter(s=>s.done).length,0)};view='done';render();
+  if(typeof tedCheer==='function')setTimeout(()=>tedCheer(recs.length?`${recs.length} ${recs.length===1?'Rekord':'Rekorde'} heute 🏆`:`${summary.sets} Sätze geschafft 💪`,'end',TED_END_LINES[Math.floor(Math.random()*TED_END_LINES.length)]),400);
 }
 // ---------- Ansichten ----------
 let view=S.cur?'work':'tab',tab='home',summary=null,progEx=null,measKey='po';
@@ -450,7 +451,7 @@ function plan(){
   <div class="dim" style="font-size:12.5px;margin-top:8px">${bk}</div>
   <button class="btn2 acc" data-a="exp">💾 Sicherung speichern</button><button class="btn2" data-a="imp">Sicherung laden</button>
   <button class="btn2 ghost" data-a="preset">Plan auf Anfang zurücksetzen</button></div>
-  <div class="dim" style="font-size:11px;text-align:center;margin-top:16px">Version 3.6</div>`;
+  <div class="dim" style="font-size:11px;text-align:center;margin-top:16px">Version 3.7</div>`;
 }
 const isStandalone=()=>window.navigator.standalone||matchMedia('(display-mode: standalone)').matches;
 // ---------- Sheets ----------

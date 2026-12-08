@@ -3,10 +3,10 @@
 const TED_SVG = `<img src="ted.png" class="tedimg" alt="Ted">`;
 // Ted-Video mit Transparenz: ted.mp4 enthält oben das Bild, unten die Maske (grau = Deckkraft).
 // Wird auf ein Canvas gezeichnet, damit Ted ohne Rahmen frei über der App steht.
-let tedVid=null;
-fetch('ted.mp4').then(r=>r.ok?r.blob():null).then(b=>{if(b)tedVid=URL.createObjectURL(b)}).catch(()=>{});
-function tedPlay(cv,onEnd){
-  const v=document.createElement('video');v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');v.setAttribute('muted','');v.preload='auto';v.src=tedVid;
+const tedVids={};
+for(const [k,f] of [['cheer','ted.mp4'],['end','ted_end.mp4']])fetch(f).then(r=>r.ok?r.blob():null).then(b=>{if(b)tedVids[k]=URL.createObjectURL(b)}).catch(()=>{});
+function tedPlay(cv,onEnd,src){
+  const v=document.createElement('video');v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');v.setAttribute('muted','');v.preload='auto';v.src=src;
   v.style.cssText='position:fixed;left:0;top:0;width:2px;height:2px;opacity:.01;pointer-events:none';document.body.appendChild(v);
   const ctx=cv.getContext('2d',{willReadFrequently:true});let W=0,H=0,tmp,tctx,stop=false;
   const draw=()=>{if(stop)return;
@@ -47,23 +47,24 @@ const TED_CSS = `
 `;
 (function(){const st=document.createElement('style');st.textContent=TED_CSS;document.head.appendChild(st)})();
 (new Image()).src='ted.png';
+const TED_END_LINES=['Training geschafft, Mum! Guck mal, was das mit meinem Po macht 🍑','Mum, das Training wirkt schon! 🍑','Fertig! Ted shaked für dich, Mum 🍑'];
 const TED_LINES=['Krass Mum, wieder gesteigert!','Krass Mum, schon wieder stärker!','Mum, du bist ne Maschine!','Ted ist mega stolz auf dich, Mum!','Wow Mum, neuer Rekord!'];
 function tedBuzz(){
   if(navigator.vibrate){navigator.vibrate([60,50,60,50,120]);return}
   try{let l=document.getElementById('tedHaptic');if(!l){l=document.createElement('label');l.id='tedHaptic';l.style.cssText='position:fixed;left:-99px;top:0;opacity:0;pointer-events:none';l.innerHTML='<input type="checkbox" switch>';document.body.appendChild(l)}l.click()}catch(e){}
 }
-function tedCheer(sub){
+function tedCheer(sub,kind,lineOverride){kind=kind||'cheer';const tedVid=tedVids[kind];if(kind!=='cheer'&&!tedVid)return;
   const old=document.querySelector('.tedwrap');if(old)old.remove();
   const w=document.createElement('div');w.className='tedwrap';
-  const line=TED_LINES[Math.floor(Math.random()*TED_LINES.length)];
+  const line=lineOverride||TED_LINES[Math.floor(Math.random()*TED_LINES.length)];
   let player=null;
-  if(tedVid){w.classList.add('vid');w.innerHTML=`<div class="tedv"><div class="tedbubble">${line}${sub?`<small>${sub}</small>`:''}</div><canvas width="640" height="360"></canvas></div>`;document.body.appendChild(w);
-    player=tedPlay(w.querySelector('canvas'),()=>setTimeout(close,1300))}
+  if(tedVid){w.classList.add('vid');w.innerHTML=`<div class="tedv"><div class="tedbubble" style="animation-delay:${kind==='end'?.8:4.1}s">${line}${sub?`<small>${sub}</small>`:''}</div><canvas width="640" height="360"></canvas></div>`;document.body.appendChild(w);
+    player=tedPlay(w.querySelector('canvas'),()=>setTimeout(close,1300),tedVid)}
   else{w.innerHTML=`<div class="tedbox"><div class="tedbubble">${line}${sub?`<small>${sub}</small>`:''}</div>${TED_SVG}</div>`;document.body.appendChild(w)}
   const cols=['#E0507A','#F6A3BA','#F0B44C','#7BC4A4','#8FA8F5','#fff'];
   for(let i=0;i<36;i++){const c=document.createElement('div');c.className='confetti';c.style.left=Math.random()*100+'vw';c.style.background=cols[i%cols.length];
     c.style.setProperty('--dx',(Math.random()*120-60)+'px');c.style.setProperty('--r',(Math.random()*720-360)+'deg');
-    c.style.animationDuration=(1.6+Math.random()*1.4)+'s';c.style.animationDelay=((player?4.1:1)+Math.random()*.4)+'s';document.body.appendChild(c);setTimeout(()=>c.remove(),player?7700:4600)}
+    c.style.animationDuration=(1.6+Math.random()*1.4)+'s';c.style.animationDelay=((player?(kind==='end'?.8:4.1):1)+Math.random()*.4)+'s';document.body.appendChild(c);setTimeout(()=>c.remove(),player?7700:4600)}
   tedBuzz();
   let gone=false;function close(){if(gone)return;gone=true;w.classList.add('out');setTimeout(()=>{if(player)player.stop();w.remove()},player?650:1250)}
   w.addEventListener('click',close);setTimeout(close,player?9000:3900);
