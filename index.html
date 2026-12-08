@@ -64,14 +64,14 @@ input,select,textarea{font:inherit;color:var(--TEXT);-webkit-user-select:text;us
 .warm{display:flex;gap:10px;align-items:center;background:var(--CARD);border-radius:16px;padding:11px 14px;margin-top:10px;font-size:13.5px;line-height:1.35}
 .warm b{font-weight:800}
 .sets{padding:4px 12px}
-.set{display:flex;align-items:center;gap:7px;padding:9px 0;border-top:1px solid var(--LINE)} .set:first-child{border-top:0}
+.set{display:flex;align-items:center;gap:6px;padding:9px 0;border-top:1px solid var(--LINE)} .set:first-child{border-top:0}
 .sn{width:18px;font-weight:800;color:var(--DIM);font-size:15px;text-align:center}
-.step{display:flex;align-items:center;background:var(--CARD2);border-radius:14px;height:48px;flex:1.1;justify-content:space-between;padding:0 5px;min-width:0}
+.step{display:flex;align-items:center;background:var(--CARD2);border-radius:15px;height:54px;flex:1.1;justify-content:space-between;padding:0 4px;min-width:0}
 .step.r{flex:.9}
 .step .val{text-align:center;line-height:1} .step b{font-size:18px;font-weight:800} .step small{display:block;font-size:10px;color:var(--MUTED);font-weight:700;margin-top:2px}
-.pm{width:34px;height:38px;border-radius:11px;background:var(--CARD);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px;color:var(--ACC);flex:none}
+.pm{width:40px;height:44px;border-radius:12px;background:var(--CARD);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px;color:var(--ACC);flex:none}
 .pm:active{transform:scale(.92)}
-.ok{width:48px;height:48px;border-radius:14px;background:var(--CARD2);color:var(--DIM);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:21px;flex:none}
+.ok{width:52px;height:54px;border-radius:14px;background:var(--CARD2);color:var(--DIM);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:21px;flex:none}
 .ok.on{background:var(--ACC);color:#fff}
 .set.isdone .step{opacity:.75}
 .addset{display:flex;gap:8px;margin-top:2px;padding:6px 0 8px;border-top:1px solid var(--LINE)}
@@ -450,7 +450,7 @@ function plan(){
   <div class="dim" style="font-size:12.5px;margin-top:8px">${bk}</div>
   <button class="btn2 acc" data-a="exp">💾 Sicherung speichern</button><button class="btn2" data-a="imp">Sicherung laden</button>
   <button class="btn2 ghost" data-a="preset">Plan auf Anfang zurücksetzen</button></div>
-  <div class="dim" style="font-size:11px;text-align:center;margin-top:16px">Version 3.5</div>`;
+  <div class="dim" style="font-size:11px;text-align:center;margin-top:16px">Version 3.6</div>`;
 }
 const isStandalone=()=>window.navigator.standalone||matchMedia('(display-mode: standalone)').matches;
 // ---------- Sheets ----------
@@ -508,7 +508,7 @@ function render(){
   let html='';
   if(view==='work'&&S.cur)html=work();else if(view==='done'&&summary)html=done();else{view='tab';html=tab==='prog'?prog():tab==='plan'?plan():home()}
   if(view==='tab')html+=`<div class="tabs">${[['home','🏋️‍♀️','Training'],['prog','📈','Fortschritt'],['plan','📋','Plan & mehr']].map(([k,i,l])=>`<button class="${tab===k?'on':''}" data-a="tab" data-v="${k}"><span class="i">${i}</span>${l}</button>`).join('')}</div>`;
-  $('#app').innerHTML=html;document.body.style.paddingBottom=view==='work'?'calc(env(safe-area-inset-bottom) + 170px)':'';drawTimer();
+  $('#app').innerHTML=html;document.body.style.paddingBottom=view==='work'?'calc(env(safe-area-inset-bottom) + 90px)':'';drawTimer();
   const nt=$('#note');if(nt){const fit=()=>{nt.style.height='auto';nt.style.height=nt.scrollHeight+'px'};fit();nt.addEventListener('input',()=>{fit();const id=S.cur.ex[S.cur.i].id;const v=nt.value.trim();if(v)S.notes[id]=nt.value;else delete S.notes[id];save()})}
 }
 function go(i){if(!S.cur)return;i=Math.max(0,Math.min(S.cur.ex.length-1,i));if(i===S.cur.i)return;S.cur.i=i;save();render();window.scrollTo(0,0)}
