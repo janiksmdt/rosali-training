@@ -357,33 +357,53 @@ function lineChart(pts,labels){
 }
 const GLUTE=['ht','be','kb','slr','bss','rdl','gb','sq'];
 const LEVELS=['Starterin','Auf dem Weg','Po-Power','Stark dabei','Po-Profi','Unaufhaltsam','Legende'];
+function poShape(g,w,t){ // g Po, w Taille (positiv = schmaler), t Oberschenkel
+  const f=n=>n.toFixed(1);
+  return `M${f(72+w*.5)},18 L${f(120-w)},18 C${f(116-w)},44 ${f(110-w*.6)},62 113,78 C${f(125+g*.45)},86 ${f(136+g)},103 ${f(136+g)},124 C${f(136+g)},146 ${f(124+g*.35)},159 114,163 C${f(119+t*.5)},176 ${f(117+t*.5)},206 110,236 L80,236 C${f(73-t*.5)},206 ${f(65-t*.6)},172 ${f(63-t*.3)},142 C60,112 61,84 ${f(64+w*.2)},62 C${f(66+w*.3)},46 ${f(69+w*.4)},30 ${f(72+w*.5)},18 Z`}
+function poParams(m0,m1,lvl){
+  if(!m0||!m1)return{g:Math.min(8,lvl*1.6),w:0,t:0,dpo:null,dt:null,db:null};
+  const d=k=>m0[k]!=null&&m1[k]!=null?m1[k]-m0[k]:null;
+  const dpo=d('po'),dt=d('taille'),db=d('bein');
+  return{g:dpo!=null?Math.max(-4,Math.min(24,dpo*2.4)):0,w:dt!=null?Math.max(-4,Math.min(6,-dt*1.2)):0,t:db!=null?Math.max(-4,Math.min(10,db*2)):0,dpo,dt,db}}
+const sgn=v=>(v>0?'+':v<0?'−':'±')+num(Math.abs(v));
+function poBadges(p){
+  const b=(x,y,txt,show)=>show?`<g transform="translate(${x} ${y})"><rect x="0" y="-11" rx="9" width="${txt.length*6.3+14}" height="20" fill="#fff" stroke="#F0E2DE"/><text x="7" y="3.5" font-size="11" font-weight="800" fill="#C63E66">${txt}</text></g>`:'';
+  return b(146+p.g*.4,124,'Po '+sgn(p.dpo||0)+' cm',p.dpo!=null)+b(126,26,'Taille '+sgn(p.dt||0)+' cm',p.dt!=null)+b(120,196,'Bein '+sgn(p.db||0)+' cm',p.db!=null)}
+function poSVG(p){
+  return `<defs><linearGradient id="pg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F6A3BA"/><stop offset=".6" stop-color="#E8678D"/><stop offset="1" stop-color="#D9456F"/></linearGradient>
+  <radialGradient id="ph" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>
+  <ellipse cx="100" cy="238" rx="46" ry="4" fill="#2B1D22" opacity=".06"/>
+  <path d="${poShape(0,0,0)}" fill="#F6E9E5"/>
+  <path id="pvShape" d="${poShape(p.g,p.w,p.t)}" fill="url(#pg)"/>
+  <ellipse id="pvHi" cx="${(124+p.g*.6).toFixed(1)}" cy="112" rx="10" ry="20" transform="rotate(-18 ${(124+p.g*.6).toFixed(1)} 112)" fill="url(#ph)"/>
+  <path id="pvCrease" d="M114,163 C108,161 102,160 96,161" fill="none" stroke="#B83A62" stroke-opacity=".35" stroke-width="1.5" stroke-linecap="round"/>
+  <path d="${poShape(0,0,0)}" fill="none" stroke="#2B1D22" stroke-opacity=".4" stroke-width="1.4" stroke-dasharray="4 3"/>
+  <g id="pvBadges">${poBadges(p)}</g>`}
+function poScrub(i){const v=window.__pv;if(!v)return;const m=v.ms[i],p=poParams(v.ms[0],m,v.lvl);
+  $('#pvShape').setAttribute('d',poShape(p.g,p.w,p.t));const hx=(124+p.g*.6).toFixed(1);const hi=$('#pvHi');hi.setAttribute('cx',hx);hi.setAttribute('transform',`rotate(-18 ${hx} 112)`);
+  $('#pvBadges').innerHTML=poBadges(p);$('#pvDate').textContent=i===0?'Start · '+shortDate(m.date):shortDate(m.date)+(i===v.ms.length-1?' · jetzt':'')}
 function poViz(){
   let total=0,week=0;const mon=monday(today());
   for(const se of S.sessions)for(const e of se.ex)if(GLUTE.includes(e.id)){const n=e.sets.filter(x=>x.done).length;total+=n;if(new Date(se.date)>=mon)week+=n}
   const lvl=Math.floor(total/30),into=total%30,title=LEVELS[Math.min(lvl,LEVELS.length-1)];
-  const mp=S.measures.filter(m=>m.po!=null),mt=S.measures.filter(m=>m.taille!=null);
-  const dpo=mp.length>=2?mp[mp.length-1].po-mp[0].po:null,dt=mt.length>=2?mt[mt.length-1].taille-mt[0].taille:null;
-  const b=dpo!==null?Math.max(-4,Math.min(22,dpo*2.2)):Math.min(8,lvl*1.6);
-  const shape=(b,w)=>{const x=110+b;return `M50,20 L100,20 C${97-w},40 ${94-w},55 ${96-w},70 C104,80 ${x},95 ${x},114 C${x},132 104,146 98,160 L94,196 L60,196 C54,160 50,130 50,110 C48,90 46,60 50,20 Z`};
-  const w=dt!==null?Math.max(-3,Math.min(4,-dt*0.8)):0;
-  const wt=Math.min(1,week/12);
+  const ms=S.measures.filter(m=>m.po!=null||m.taille!=null||m.bein!=null);
+  const m0=ms[0],m1=ms.length>=2?ms[ms.length-1]:null,p=poParams(m0,m1,lvl);
+  window.__pv={ms,lvl};
+  const lm=S.measures[S.measures.length-1],nextM=lm?Math.max(0,14-daysAgo(lm.date)):0;
+  const head=p.dpo!=null?(p.dpo>0?`Po ${sgn(p.dpo)} cm 🎉`:'Dran bleiben 💪'):title;
+  const sub=p.dpo!=null?`seit ${shortDate(m0.date)} · Level ${lvl+1}: ${title}`:`Level ${lvl+1} · ${total} Po-Sätze`;
   return `<div class="card"><div class="labrow"><div class="lab">🍑 Po-Fortschritt</div><span class="dim" style="font-size:12px;font-weight:700">Level ${lvl+1}</span></div>
-  <div style="display:flex;align-items:center;gap:6px;margin-top:6px">
-   <svg viewBox="30 10 110 192" style="width:118px;flex:none">
-    <defs><linearGradient id="pg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F28CA9"/><stop offset="1" stop-color="#E0507A"/></linearGradient></defs>
-    <path d="${shape(b,w)}" fill="url(#pg)"><animate attributeName="d" from="${shape(0,0)}" to="${shape(b,w)}" dur="1.2s" calcMode="spline" keySplines=".3 0 .2 1" keyTimes="0;1"/></path>
-    <path d="${shape(0,0)}" fill="none" stroke="#2B1D22" stroke-opacity=".35" stroke-width="1.6" stroke-dasharray="4 3"/>
-   </svg>
-   <div style="flex:1">
-    <div style="font-size:21px;font-weight:800;line-height:1.15">${title}</div>
-    <div class="muted" style="font-size:13px;margin-top:3px">${total} Po-Sätze insgesamt</div>
-    <div class="bar" style="margin-top:8px;height:8px"><i style="width:${into/30*100}%"></i></div>
-    <div class="dim" style="font-size:11.5px;margin-top:4px">noch ${30-into} Sätze bis Level ${lvl+2}</div>
-    <div style="margin-top:12px;font-size:13px;font-weight:700">${dpo!==null?`Po ${dpo>=0?'+':''}${num(dpo)} cm${dt!==null?` · Taille ${dt>0?'+':''}${num(dt)} cm`:''}`:'<span class="muted" style="font-weight:600">Miss deinen Po, dann wächst die Form mit deinen echten Maßen.</span>'}</div>
-   </div></div>
-  <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;font-size:12.5px;font-weight:700;color:var(--MUTED)"><span>Diese Woche: ${week} Po-Sätze</span><span>Ziel 12+</span></div>
-  <div class="bar" style="margin-top:6px;height:8px"><i style="width:${wt*100}%"></i></div>
-  <div class="dim" style="font-size:11.5px;margin-top:8px">Gestrichelt = Start, rosa = jetzt.</div></div>`;
+  <div style="font-size:22px;font-weight:800;margin-top:8px">${head}</div><div class="muted" style="font-size:13px;margin-top:2px">${sub}</div>
+  <svg viewBox="40 8 170 236" style="width:100%;max-height:300px;display:block;margin-top:6px">${poSVG(p)}</svg>
+  ${ms.length>=2?`<div style="margin-top:4px"><input type="range" min="0" max="${ms.length-1}" value="${ms.length-1}" oninput="poScrub(+this.value)" style="width:100%;accent-color:#E0507A">
+   <div style="text-align:center;font-size:12.5px;font-weight:700"><span id="pvDate" style="color:var(--ACC)">${shortDate(m1.date)} · jetzt</span><span class="dim"> · Regler schieben</span></div></div>`
+   :`<div class="empty" style="margin-top:2px">${ms.length?'Miss in 2 Wochen nochmal, dann wächst die Form mit deinen echten Maßen.':'Miss Po, Taille und Oberschenkel, dann wächst die Form mit deinen echten Maßen.'}</div>`}
+  <div style="display:flex;gap:16px;justify-content:center;margin-top:10px;font-size:11.5px;font-weight:700;color:var(--MUTED)"><span>┄ Start</span><span style="color:var(--ACC)">● Jetzt</span></div>
+  <div style="margin-top:14px"><div style="display:flex;justify-content:space-between;font-size:12.5px;font-weight:700;color:var(--MUTED)"><span>Level ${lvl+1} → ${lvl+2}</span><span>noch ${30-into} Po-Sätze</span></div>
+  <div class="bar" style="margin-top:6px;height:8px"><i style="width:${into/30*100}%"></i></div></div>
+  <div style="margin-top:12px"><div style="display:flex;justify-content:space-between;font-size:12.5px;font-weight:700;color:var(--MUTED)"><span>Diese Woche: ${week} Po-Sätze</span><span>Ziel 12+</span></div>
+  <div class="bar" style="margin-top:6px;height:8px"><i style="width:${Math.min(1,week/12)*100}%"></i></div></div>
+  ${lm?`<div class="dim" style="font-size:12px;margin-top:12px">📏 ${nextM?`Nächstes Messen in ${nextM} ${nextM===1?'Tag':'Tagen'}`:'Zeit zum Messen!'}</div>`:''}</div>`;
 }
 function allRecords(){const o=[];for(const s of S.sessions)for(const e of s.ex){const b=best(e.id,e.dev,s.date);if(!b)continue;const top=e.sets.filter(x=>x.done).reduce((a,x)=>better(x,a)?x:a,null);if(top&&better(top,b))o.push({id:e.id,dev:e.dev,date:s.date,w:top.w,r:top.r})}return o.reverse()}
 function prog(){
@@ -425,7 +445,7 @@ function plan(){
   <div class="dim" style="font-size:12.5px;margin-top:8px">${bk}</div>
   <button class="btn2 acc" data-a="exp">💾 Sicherung speichern</button><button class="btn2" data-a="imp">Sicherung laden</button>
   <button class="btn2 ghost" data-a="preset">Plan auf Anfang zurücksetzen</button></div>
-  <div class="dim" style="font-size:11px;text-align:center;margin-top:16px">Version 2.3</div>`;
+  <div class="dim" style="font-size:11px;text-align:center;margin-top:16px">Version 2.4</div>`;
 }
 const isStandalone=()=>window.navigator.standalone||matchMedia('(display-mode: standalone)').matches;
 // ---------- Sheets ----------
