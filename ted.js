@@ -1,21 +1,25 @@
 'use strict';
 // Ted: kleiner Teddy, der sich freut, wenn Rosali sich steigert
 const TED_SVG = `<svg viewBox="0 0 120 132" class="tedsvg" xmlns="http://www.w3.org/2000/svg">
- <g class="ted-armL"><ellipse cx="26" cy="82" rx="10" ry="20" fill="#B5784F" transform="rotate(35 26 82)"/><circle cx="17" cy="66" r="8" fill="#B5784F"/></g>
- <g class="ted-armR"><ellipse cx="94" cy="82" rx="10" ry="20" fill="#B5784F" transform="rotate(-35 94 82)"/><circle cx="103" cy="66" r="8" fill="#B5784F"/></g>
- <ellipse cx="44" cy="120" rx="13" ry="10" fill="#A86C45"/><ellipse cx="76" cy="120" rx="13" ry="10" fill="#A86C45"/>
- <ellipse cx="44" cy="122" rx="7" ry="5" fill="#E8C6A5"/><ellipse cx="76" cy="122" rx="7" ry="5" fill="#E8C6A5"/>
- <ellipse cx="60" cy="96" rx="30" ry="28" fill="#B5784F"/><ellipse cx="60" cy="100" rx="18" ry="17" fill="#E8C6A5"/>
- <circle cx="32" cy="22" r="13" fill="#B5784F"/><circle cx="88" cy="22" r="13" fill="#B5784F"/>
- <circle cx="32" cy="22" r="7" fill="#E8C6A5"/><circle cx="88" cy="22" r="7" fill="#E8C6A5"/>
- <circle cx="60" cy="44" r="32" fill="#B5784F"/>
- <ellipse cx="60" cy="56" rx="15" ry="12" fill="#E8C6A5"/>
- <path d="M44 40 q5 -7 10 0" stroke="#2B1D22" stroke-width="3.2" fill="none" stroke-linecap="round"/>
- <path d="M66 40 q5 -7 10 0" stroke="#2B1D22" stroke-width="3.2" fill="none" stroke-linecap="round"/>
- <ellipse cx="60" cy="51" rx="5.5" ry="4" fill="#2B1D22"/>
- <path d="M52 58 q8 9 16 0 z" fill="#C63E66"/>
- <circle cx="39" cy="53" r="5" fill="#F28CA9" opacity=".6"/><circle cx="81" cy="53" r="5" fill="#F28CA9" opacity=".6"/>
- <path d="M60 72 l-12 -7 v14 z M60 72 l12 -7 v14 z" fill="#E0507A"/><circle cx="60" cy="72" r="4" fill="#C63E66"/>
+ <defs><clipPath id="tedShirt"><ellipse cx="60" cy="96" rx="30" ry="28"/></clipPath></defs>
+ <g class="ted-armL"><ellipse cx="26" cy="82" rx="10" ry="20" fill="#E2C6A2" transform="rotate(35 26 82)"/><circle cx="17" cy="66" r="8.5" fill="#E2C6A2"/></g>
+ <g class="ted-armR"><ellipse cx="94" cy="82" rx="10" ry="20" fill="#E2C6A2" transform="rotate(-35 94 82)"/><circle cx="103" cy="66" r="8.5" fill="#E2C6A2"/></g>
+ <ellipse cx="44" cy="120" rx="14" ry="10" fill="#E2C6A2"/><ellipse cx="76" cy="120" rx="14" ry="10" fill="#E2C6A2"/>
+ <ellipse cx="44" cy="122" rx="8" ry="5.5" fill="#F4EBDD"/><ellipse cx="76" cy="122" rx="8" ry="5.5" fill="#F4EBDD"/>
+ <ellipse cx="60" cy="96" rx="30" ry="28" fill="#F7F5F0"/>
+ <g clip-path="url(#tedShirt)" fill="#2E3E6E">${[74,82,90,98,106,114,122].map(y=>`<rect x="28" y="${y}" width="64" height="3.2" rx="1.6"/>`).join('')}</g>
+ <path d="M38 72 q22 10 44 0" stroke="#E9E4DA" stroke-width="5" fill="none" stroke-linecap="round"/>
+ <circle cx="32" cy="20" r="13.5" fill="#E2C6A2"/><circle cx="88" cy="20" r="13.5" fill="#E2C6A2"/>
+ <circle cx="32" cy="21" r="7.5" fill="#F4EBDD"/><circle cx="88" cy="21" r="7.5" fill="#F4EBDD"/>
+ <circle cx="60" cy="44" r="32" fill="#E8CEAB"/>
+ <circle cx="49" cy="30" r="14" fill="#F1DEC2" opacity=".55"/>
+ <ellipse cx="60" cy="57" rx="16" ry="13" fill="#F6ECDD"/>
+ <circle cx="47" cy="40" r="3.6" fill="#1E1614"/><circle cx="73" cy="40" r="3.6" fill="#1E1614"/>
+ <circle cx="48.2" cy="38.8" r="1.1" fill="#fff"/><circle cx="74.2" cy="38.8" r="1.1" fill="#fff"/>
+ <ellipse cx="60" cy="51.5" rx="7" ry="5.5" fill="#5A3322"/><ellipse cx="58" cy="50" rx="2.2" ry="1.4" fill="#8A5A44"/>
+ <path d="M60 57 v3" stroke="#5A3322" stroke-width="1.6" stroke-linecap="round"/>
+ <path d="M52 61 q8 8 16 0 z" fill="#C2594F"/>
+ <circle cx="40" cy="53" r="4.5" fill="#F2A0A8" opacity=".45"/><circle cx="80" cy="53" r="4.5" fill="#F2A0A8" opacity=".45"/>
 </svg>`;
 const TED_CSS = `
 .tedwrap{position:fixed;inset:0;z-index:50;display:flex;align-items:flex-end;justify-content:center;pointer-events:auto;background:rgba(251,244,241,0);animation:tedbg .3s forwards}
@@ -36,7 +40,7 @@ const TED_CSS = `
 @keyframes cfall{to{transform:translate(var(--dx),110vh) rotate(var(--r))}}
 `;
 (function(){const st=document.createElement('style');st.textContent=TED_CSS;document.head.appendChild(st)})();
-const TED_LINES=['Juhu, stärker als letztes Mal!','Wow, neuer Rekord!','Ted ist stolz auf dich!','Yeah, du wirst immer stärker!','Mega gemacht!'];
+const TED_LINES=['Juhu, stärker als letztes Mal!','Wow, neuer Rekord!','Ted ist mega stolz auf dich!','Yeah, du wirst immer stärker!','Mega gemacht!'];
 function tedCheer(sub){
   const old=document.querySelector('.tedwrap');if(old)old.remove();
   const w=document.createElement('div');w.className='tedwrap';
