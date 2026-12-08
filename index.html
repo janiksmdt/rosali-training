@@ -139,6 +139,7 @@ select.sel{width:100%;border:0;background:var(--CARD2);border-radius:14px;paddin
 <div id="app"></div>
 <input type="file" id="imp" accept="application/json,.json" style="display:none">
 <script src="figs.js"></script>
+<script src="ted.js"></script>
 <script>
 'use strict';
 // ---------- Geräte: Gewichtsstufen ----------
@@ -260,7 +261,7 @@ function setVal(si,field,dir){
 function toggleSet(si){
   if(!audio){try{audio=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}
   const c=S.cur,e=c.ex[c.i],s=e.sets[si];s.done=!s.done;
-  if(s.done){const b=best(e.id,e.dev,c.date),rec=b&&better(s,b);if(rec)toast('🏆 Neuer Rekord!');
+  if(s.done){const b=best(e.id,e.dev,c.date),rec=b&&better(s,b);if(rec){if(!e.cheered&&typeof tedCheer==='function'){e.cheered=true;tedCheer(s.w>b.w?`${kgFull(s.w,e.dev)} statt ${kgFull(b.w,e.dev)} 🏆`:`${s.r} statt ${b.r} Wdh. mit ${kgFull(s.w,e.dev)} 🏆`)}else toast('🏆 Neuer Rekord!')}
     const allDone=e.sets.every(x=>x.done),isLast=c.i===c.ex.length-1;
     if(!(allDone&&isLast))startTimer(EX[e.id].rest);else stopTimer();
     if(allDone&&!isLast&&!rec)toast('✓ Übung geschafft!');}
@@ -446,7 +447,7 @@ function plan(){
   <div class="dim" style="font-size:12.5px;margin-top:8px">${bk}</div>
   <button class="btn2 acc" data-a="exp">💾 Sicherung speichern</button><button class="btn2" data-a="imp">Sicherung laden</button>
   <button class="btn2 ghost" data-a="preset">Plan auf Anfang zurücksetzen</button></div>
-  <div class="dim" style="font-size:11px;text-align:center;margin-top:16px">Version 2.6</div>`;
+  <div class="dim" style="font-size:11px;text-align:center;margin-top:16px">Version 2.7</div>`;
 }
 const isStandalone=()=>window.navigator.standalone||matchMedia('(display-mode: standalone)').matches;
 // ---------- Sheets ----------
