@@ -185,7 +185,7 @@ function migrate(s){
     s.v=2;
   }
   s.sessions=s.sessions||[];s.notes=s.notes||{};s.measures=s.measures||[];s.devChoice=s.devChoice||{};
-  s.plan=s.plan||clone(DEFAULT_PLAN);s.weekGoal=s.weekGoal||3;if(s.cur===undefined)s.cur=null;
+  s.plan=s.plan||clone(DEFAULT_PLAN);s.weekGoal=s.weekGoal||3;if(s.showViz===undefined)s.showViz=true;if(s.cur===undefined)s.cur=null;
   if(!s.devChoice.ht&&s.sessions.some(se=>se.ex.some(e=>e.id==='ht'&&e.dev==='mp')))s.devChoice.ht='mp';
   return s;
 }
@@ -355,6 +355,36 @@ function lineChart(pts,labels){
   return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="margin-top:8px"><path d="${p} L${X(pts.length-1)},${H} L${X(0)},${H} Z" fill="#E0507A" opacity=".12"/><path d="${p}" fill="none" stroke="#E0507A" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>${pts.map((v,i)=>`<circle cx="${X(i)}" cy="${Y(v)}" r="${i===pts.length-1?6:4}" fill="#E0507A" stroke="#fff" stroke-width="2"/>`).join('')}</svg>
   <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--DIM);font-weight:700"><span>${labels[0]}</span><span>${labels[1]}</span></div>`;
 }
+const GLUTE=['ht','be','kb','slr','bss','rdl','gb','sq'];
+const LEVELS=['Starterin','Auf dem Weg','Po-Power','Stark dabei','Po-Profi','Unaufhaltsam','Legende'];
+function poViz(){
+  let total=0,week=0;const mon=monday(today());
+  for(const se of S.sessions)for(const e of se.ex)if(GLUTE.includes(e.id)){const n=e.sets.filter(x=>x.done).length;total+=n;if(new Date(se.date)>=mon)week+=n}
+  const lvl=Math.floor(total/30),into=total%30,title=LEVELS[Math.min(lvl,LEVELS.length-1)];
+  const mp=S.measures.filter(m=>m.po!=null),mt=S.measures.filter(m=>m.taille!=null);
+  const dpo=mp.length>=2?mp[mp.length-1].po-mp[0].po:null,dt=mt.length>=2?mt[mt.length-1].taille-mt[0].taille:null;
+  const b=dpo!==null?Math.max(-4,Math.min(22,dpo*2.2)):Math.min(8,lvl*1.6);
+  const shape=(b,w)=>{const x=110+b;return `M50,20 L100,20 C${97-w},40 ${94-w},55 ${96-w},70 C104,80 ${x},95 ${x},114 C${x},132 104,146 98,160 L94,196 L60,196 C54,160 50,130 50,110 C48,90 46,60 50,20 Z`};
+  const w=dt!==null?Math.max(-3,Math.min(4,-dt*0.8)):0;
+  const wt=Math.min(1,week/12);
+  return `<div class="card"><div class="labrow"><div class="lab">🍑 Po-Fortschritt</div><span class="dim" style="font-size:12px;font-weight:700">Level ${lvl+1}</span></div>
+  <div style="display:flex;align-items:center;gap:6px;margin-top:6px">
+   <svg viewBox="30 10 110 192" style="width:118px;flex:none">
+    <defs><linearGradient id="pg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F28CA9"/><stop offset="1" stop-color="#E0507A"/></linearGradient></defs>
+    <path d="${shape(b,w)}" fill="url(#pg)"><animate attributeName="d" from="${shape(0,0)}" to="${shape(b,w)}" dur="1.2s" calcMode="spline" keySplines=".3 0 .2 1" keyTimes="0;1"/></path>
+    <path d="${shape(0,0)}" fill="none" stroke="#2B1D22" stroke-opacity=".35" stroke-width="1.6" stroke-dasharray="4 3"/>
+   </svg>
+   <div style="flex:1">
+    <div style="font-size:21px;font-weight:800;line-height:1.15">${title}</div>
+    <div class="muted" style="font-size:13px;margin-top:3px">${total} Po-Sätze insgesamt</div>
+    <div class="bar" style="margin-top:8px;height:8px"><i style="width:${into/30*100}%"></i></div>
+    <div class="dim" style="font-size:11.5px;margin-top:4px">noch ${30-into} Sätze bis Level ${lvl+2}</div>
+    <div style="margin-top:12px;font-size:13px;font-weight:700">${dpo!==null?`Po ${dpo>=0?'+':''}${num(dpo)} cm${dt!==null?` · Taille ${dt>0?'+':''}${num(dt)} cm`:''}`:'<span class="muted" style="font-weight:600">Miss deinen Po, dann wächst die Form mit deinen echten Maßen.</span>'}</div>
+   </div></div>
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;font-size:12.5px;font-weight:700;color:var(--MUTED)"><span>Diese Woche: ${week} Po-Sätze</span><span>Ziel 12+</span></div>
+  <div class="bar" style="margin-top:6px;height:8px"><i style="width:${wt*100}%"></i></div>
+  <div class="dim" style="font-size:11.5px;margin-top:8px">Gestrichelt = Start, rosa = jetzt.</div></div>`;
+}
 function allRecords(){const o=[];for(const s of S.sessions)for(const e of s.ex){const b=best(e.id,e.dev,s.date);if(!b)continue;const top=e.sets.filter(x=>x.done).reduce((a,x)=>better(x,a)?x:a,null);if(top&&better(top,b))o.push({id:e.id,dev:e.dev,date:s.date,w:top.w,r:top.r})}return o.reverse()}
 function prog(){
   const used=[...new Set(S.plan.flatMap(d=>d.ex.map(x=>x[0])))];
@@ -376,6 +406,7 @@ function prog(){
   <div class="stat"><div class="card"><div class="lab">Trainings</div><div class="v">${S.sessions.length}</div><div class="dim" style="font-size:12px">${first?'seit '+shortDate(first.date):'leg los!'}</div></div>
   <div class="card"><div class="lab">Rekorde</div><div class="v">🏆 ${mrec}</div><div class="dim" style="font-size:12px">diesen Monat</div></div>
   <div class="card"><div class="lab">Serie</div><div class="v">🔥 ${streak().n}</div><div class="dim" style="font-size:12px">Wochen</div></div></div>
+  ${S.showViz?poViz():''}
   <div class="chips">${used.map(id=>`<button class="chip ${id===progEx?'on':''}" data-a="pe" data-v="${id}">${EX[id].n}</button>`).join('')}</div>
   <div class="card"><div class="lab">${ex.n} · ${DEV[pdev].name}</div>${h.length?head+lineChart(hh.map(x=>Math.max(...x.sets.map(s=>s.w))),[shortDate(hh[0].date),shortDate(hh[hh.length-1].date)]):'<div class="empty">Noch nicht trainiert.</div>'}</div>
   ${mcard}
@@ -389,11 +420,12 @@ function plan(){
     ${d.ex.map(([id,n,min,max],i)=>`<div class="pex"><div><div class="n">${EX[id].n}</div><div class="d">${n} × ${min}–${max}${EX[id].side?' '+EX[id].side:''}</div></div><div class="acts"><button data-a="pup" data-v="${di}:${i}" ${i===0?'style="opacity:.3"':''}>▲</button><button data-a="pedit" data-v="${di}:${i}">✎</button></div></div>`).join('')}
     <button class="add" data-a="padd" data-v="${di}">+ Übung hinzufügen</button></div>`).join('')}
   <div class="card"><div class="lab">Wochenziel</div><div class="stepper"><button class="pm" data-a="wg" data-d="-1">−</button><b>${S.weekGoal} Trainings pro Woche</b><button class="pm" data-a="wg" data-d="1">+</button></div></div>
+  <div class="card"><div class="labrow"><div><div class="n" style="font-weight:700">🍑 Po-Fortschritt anzeigen</div><div class="dim" style="font-size:12.5px;margin-top:2px">im Tab Fortschritt</div></div><button class="chip ${S.showViz?'on':''}" style="background:${S.showViz?'':'var(--CARD2)'}" data-a="viz">${S.showViz?'An':'Aus'}</button></div></div>
   <div class="card"><div class="lab">Deine Daten</div><div class="empty">Alles bleibt nur auf deinem Handy. Speichere ab und zu eine Sicherung, z. B. in "Dateien" oder schick sie dir per WhatsApp.</div>
   <div class="dim" style="font-size:12.5px;margin-top:8px">${bk}</div>
   <button class="btn2 acc" data-a="exp">💾 Sicherung speichern</button><button class="btn2" data-a="imp">Sicherung laden</button>
   <button class="btn2 ghost" data-a="preset">Plan auf Anfang zurücksetzen</button></div>
-  <div class="dim" style="font-size:11px;text-align:center;margin-top:16px">Version 2.2</div>`;
+  <div class="dim" style="font-size:11px;text-align:center;margin-top:16px">Version 2.3</div>`;
 }
 const isStandalone=()=>window.navigator.standalone||matchMedia('(display-mode: standalone)').matches;
 // ---------- Sheets ----------
@@ -486,6 +518,7 @@ document.addEventListener('click',ev=>{
     case 'padd':exEditSheet(+v,null);break;
     case 'pup':{const [di,i]=v.split(':').map(Number);if(i>0){const x=S.plan[di].ex;[x[i-1],x[i]]=[x[i],x[i-1]];save();render()}break}
     case 'dayedit':dayEditSheet(+v);break;
+    case 'viz':S.showViz=!S.showViz;save();render();break;
     case 'wg':S.weekGoal=Math.max(1,Math.min(6,S.weekGoal+(+b.dataset.d)));save();render();break;
     case 'preset':if(confirm('Plan auf den Anfangsplan zurücksetzen? Deine Trainings und Rekorde bleiben erhalten.')){S.plan=clone(DEFAULT_PLAN);save();render();toast('Plan zurückgesetzt')}break;
   }
