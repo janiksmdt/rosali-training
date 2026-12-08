@@ -152,7 +152,7 @@ const DEV={
 };
 // ---------- Übungen ----------
 const EX={
-  ht:{n:'Hip Thrusts',devs:['kh','mp'],where:{kh:'Bank + Kurzhantel auf der Hüfte',mp:'Multipresse + Bank'},start:{kh:4,mp:0},rest:90,warm:true,tips:['Oberer Rücken an die Bankkante, Füße hüftbreit aufstellen.','Kinn zur Brust und aus den Fersen nach oben drücken.','Oben den Po 1 Sekunde fest anspannen. Kein Hohlkreuz.']},
+  ht:{n:'Hip Thrusts',devs:['mp'],where:'Multipresse + Bank',start:0,rest:90,warm:true,tips:['Oberer Rücken an die Bankkante, Füße hüftbreit aufstellen.','Kinn zur Brust und aus den Fersen nach oben drücken.','Oben den Po 1 Sekunde fest anspannen. Kein Hohlkreuz.']},
   be:{n:'45° Back Extensions',devs:['hyper'],where:'Hyperextension',start:0,rest:75,tips:['Polster knapp unter die Hüftknochen, Füße leicht nach außen.','Rücken leicht rund lassen, Blick nach unten. So arbeitet der Po.','Oben nur bis der Körper gerade ist, dort Po anspannen.']},
   kb:{n:'Cable Kickbacks',devs:['kabel'],where:'Kabelzug unten + Fußschlaufe',side:'je Bein',start:6,rest:60,tips:['Leicht nach vorn beugen und am Gerät festhalten.','Bein nach hinten-oben drücken, Po anspannen.','Kein Hohlkreuz. Langsam zurück, nicht schwingen.']},
   slr:{n:'Cable Side Leg Raises',devs:['kabel'],where:'Kabelzug unten + Fußschlaufe',side:'je Bein',start:6,rest:60,tips:['Schlaufe ans äußere Bein, aufrecht stehen und festhalten.','Bein seitlich heben, Zehen zeigen nach vorn.','Oben kurz halten, langsam wieder runter.']},
@@ -209,7 +209,7 @@ const daysAgo=d=>Math.floor((Date.now()-new Date(d))/864e5);
 const stepIdx=(dev,w)=>{const st=DEV[dev].steps;let b=0;st.forEach((x,i)=>{if(Math.abs(x-w)<Math.abs(st[b]-w))b=i});return b};
 const nextStep=(dev,w)=>{const st=DEV[dev].steps,i=stepIdx(dev,w);return st[Math.min(i+1,st.length-1)]};
 const snap=(dev,w)=>DEV[dev].steps[stepIdx(dev,w)];
-const devOf=id=>S.devChoice[id]||EX[id].devs[0];
+const devOf=id=>EX[id].devs.includes(S.devChoice[id])?S.devChoice[id]:EX[id].devs[0];
 const whereOf=(id,dev)=>typeof EX[id].where==='string'?EX[id].where:EX[id].where[dev];
 const startOf=(id,dev)=>typeof EX[id].start==='number'?EX[id].start:EX[id].start[dev];
 const dayById=id=>S.plan.find(d=>d.id===id)||DEFAULT_PLAN.find(d=>d.id===id)||{n:'Training',short:'Training',icon:'•',ex:[]};
@@ -321,7 +321,7 @@ function work(){
   const isLast=c.i===c.ex.length-1,exDone=e.sets.every(s=>s.done);
   let warm='';if(ex.warm&&!e.sets[0].done&&e.sets[0].w>0){const ww=snap(e.dev,e.sets[0].w/2);warm=`<div class="warm"><span style="font-size:20px">🔥</span><span><b>Aufwärmen:</b> erst 1 Satz × 10 ${ww>0&&ww<e.sets[0].w?'mit '+kgFull(ww,e.dev):(dev.zero?'ohne Gewicht':'mit leichtem Gewicht')}. Zählt nicht mit.</span></div>`}
   const devSeg=ex.devs.length>1?`<div class="seg">${ex.devs.map(x=>`<button class="${x===e.dev?'on':''}" data-a="dev" data-v="${x}">${DEV[x].name}</button>`).join('')}</div>`:'';
-  const devHint=e.id==='ht'&&e.dev==='kh'?'Tipp: Ab ca. 30 kg auf die Multipresse wechseln.':(dev.hint||'');
+  const devHint=dev.hint||'';
   return `<div class="top"><button data-a="leave">‹ ${esc(d.short)}</button><span>Übung ${c.i+1} von ${c.ex.length}</span></div>
   <div class="steps">${steps}</div>
   <div class="ex">${ex.n}</div><div class="exs">${whereOf(e.id,e.dev)} · ${e.sets.length} Sätze × ${e.min}–${e.max}${ex.side?' '+ex.side:''}</div>
@@ -393,7 +393,7 @@ function plan(){
   <div class="dim" style="font-size:12.5px;margin-top:8px">${bk}</div>
   <button class="btn2 acc" data-a="exp">💾 Sicherung speichern</button><button class="btn2" data-a="imp">Sicherung laden</button>
   <button class="btn2 ghost" data-a="preset">Plan auf Anfang zurücksetzen</button></div>
-  <div class="dim" style="font-size:11px;text-align:center;margin-top:16px">Version 2</div>`;
+  <div class="dim" style="font-size:11px;text-align:center;margin-top:16px">Version 2.1</div>`;
 }
 const isStandalone=()=>window.navigator.standalone||matchMedia('(display-mode: standalone)').matches;
 // ---------- Sheets ----------
