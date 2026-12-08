@@ -4,8 +4,8 @@ const TED_SVG = `<svg viewBox="0 0 120 132" class="tedsvg" xmlns="http://www.w3.
  <defs><clipPath id="tedShirt"><ellipse cx="60" cy="96" rx="30" ry="28"/></clipPath></defs>
  <g class="ted-armL"><ellipse cx="26" cy="82" rx="10" ry="20" fill="#E2C6A2" transform="rotate(35 26 82)"/><circle cx="17" cy="66" r="8.5" fill="#E2C6A2"/></g>
  <g class="ted-armR"><ellipse cx="94" cy="82" rx="10" ry="20" fill="#E2C6A2" transform="rotate(-35 94 82)"/><circle cx="103" cy="66" r="8.5" fill="#E2C6A2"/></g>
- <ellipse cx="44" cy="120" rx="14" ry="10" fill="#E2C6A2"/><ellipse cx="76" cy="120" rx="14" ry="10" fill="#E2C6A2"/>
- <ellipse cx="44" cy="122" rx="8" ry="5.5" fill="#F4EBDD"/><ellipse cx="76" cy="122" rx="8" ry="5.5" fill="#F4EBDD"/>
+ <g class="ted-footL"><ellipse cx="44" cy="120" rx="14" ry="10" fill="#E2C6A2"/><ellipse cx="44" cy="122" rx="8" ry="5.5" fill="#F4EBDD"/></g>
+ <g class="ted-footR"><ellipse cx="76" cy="120" rx="14" ry="10" fill="#E2C6A2"/><ellipse cx="76" cy="122" rx="8" ry="5.5" fill="#F4EBDD"/></g>
  <ellipse cx="60" cy="96" rx="30" ry="28" fill="#F7F5F0"/>
  <g clip-path="url(#tedShirt)" fill="#2E3E6E">${[74,82,90,98,106,114,122].map(y=>`<rect x="28" y="${y}" width="64" height="3.2" rx="1.6"/>`).join('')}</g>
  <path d="M38 72 q22 10 44 0" stroke="#E9E4DA" stroke-width="5" fill="none" stroke-linecap="round"/>
@@ -28,7 +28,11 @@ const TED_CSS = `
 @keyframes tedin{from{transform:translateY(260px) scale(.6)}to{transform:none}}
 .tedwrap.out .tedbox{animation:tedout .35s ease-in forwards}.tedwrap.out{animation:tedbgout .35s forwards}
 @keyframes tedout{to{transform:translateY(300px) scale(.7);opacity:0}}@keyframes tedbgout{from{background:rgba(251,244,241,.55)}to{background:rgba(251,244,241,0)}}
-.tedsvg{width:150px;height:165px;animation:tedjump .7s ease-in-out .55s 3;transform-origin:50% 100%}
+.tedsvg{width:150px;height:165px;transform-origin:50% 100%;animation:tedmoon 2s linear .5s 1,tedjump .6s ease-in-out 2.5s 1}
+@keyframes tedmoon{0%{transform:translateX(70px)}50%{transform:translateX(-70px)}50.01%{transform:translateX(-70px) scaleX(-1)}100%{transform:translateX(0) scaleX(-1)}}
+.ted-footL{animation:tedslideL .5s ease-in-out .5s 4}.ted-footR{animation:tedslideR .5s ease-in-out .5s 4}
+@keyframes tedslideL{0%,100%{transform:translate(0,0)}25%{transform:translate(9px,-5px)}50%{transform:translate(-9px,0)}}
+@keyframes tedslideR{0%,100%{transform:translate(0,0)}50%{transform:translate(-9px,0)}75%{transform:translate(9px,-5px)}}
 @keyframes tedjump{0%,100%{transform:translateY(0) scaleY(1)}15%{transform:translateY(0) scaleY(.9)}45%{transform:translateY(-34px) scaleY(1.04)}75%{transform:translateY(0) scaleY(.95)}}
 .ted-armL{transform-origin:34px 86px;animation:tedwaveL .35s ease-in-out infinite alternate}
 .ted-armR{transform-origin:86px 86px;animation:tedwaveR .35s ease-in-out infinite alternate}
@@ -40,7 +44,11 @@ const TED_CSS = `
 @keyframes cfall{to{transform:translate(var(--dx),110vh) rotate(var(--r))}}
 `;
 (function(){const st=document.createElement('style');st.textContent=TED_CSS;document.head.appendChild(st)})();
-const TED_LINES=['Juhu, stärker als letztes Mal!','Wow, neuer Rekord!','Ted ist mega stolz auf dich!','Yeah, du wirst immer stärker!','Mega gemacht!'];
+const TED_LINES=['Krass Mum, wieder gesteigert!','Krass Mum, schon wieder stärker!','Mum, du bist ne Maschine!','Ted ist mega stolz auf dich, Mum!','Wow Mum, neuer Rekord!'];
+function tedBuzz(){
+  if(navigator.vibrate){navigator.vibrate([60,50,60,50,120]);return}
+  try{let l=document.getElementById('tedHaptic');if(!l){l=document.createElement('label');l.id='tedHaptic';l.style.cssText='position:fixed;left:-99px;top:0;opacity:0;pointer-events:none';l.innerHTML='<input type="checkbox" switch>';document.body.appendChild(l)}l.click()}catch(e){}
+}
 function tedCheer(sub){
   const old=document.querySelector('.tedwrap');if(old)old.remove();
   const w=document.createElement('div');w.className='tedwrap';
@@ -51,7 +59,7 @@ function tedCheer(sub){
   for(let i=0;i<36;i++){const c=document.createElement('div');c.className='confetti';c.style.left=Math.random()*100+'vw';c.style.background=cols[i%cols.length];
     c.style.setProperty('--dx',(Math.random()*120-60)+'px');c.style.setProperty('--r',(Math.random()*720-360)+'deg');
     c.style.animationDuration=(1.6+Math.random()*1.4)+'s';c.style.animationDelay=(Math.random()*.4)+'s';document.body.appendChild(c);setTimeout(()=>c.remove(),3600)}
-  if(navigator.vibrate)navigator.vibrate([40,40,40]);
+  tedBuzz();
   let gone=false;const close=()=>{if(gone)return;gone=true;w.classList.add('out');setTimeout(()=>w.remove(),360)};
-  w.addEventListener('click',close);setTimeout(close,2900);
+  w.addEventListener('click',close);setTimeout(close,3600);
 }
