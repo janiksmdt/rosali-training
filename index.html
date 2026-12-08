@@ -399,6 +399,7 @@ function poViz(){
    <div style="text-align:center;font-size:12.5px;font-weight:700"><span id="pvDate" style="color:var(--ACC)">${shortDate(m1.date)} · jetzt</span><span class="dim"> · Regler schieben</span></div></div>`
    :`<div class="empty" style="margin-top:2px">${ms.length?'Miss in 2 Wochen nochmal, dann wächst die Form mit deinen echten Maßen.':'Miss Po, Taille und Oberschenkel, dann wächst die Form mit deinen echten Maßen.'}</div>`}
   <div style="display:flex;gap:16px;justify-content:center;margin-top:10px;font-size:11.5px;font-weight:700;color:var(--MUTED)"><span>┄ Start</span><span style="color:var(--ACC)">● Jetzt</span></div>
+  <div class="dim" style="font-size:11.5px;text-align:center;margin-top:4px">Die Form ist zur Motivation überzeichnet, die Zahlen sind deine echten Maße.</div>
   <div style="margin-top:14px"><div style="display:flex;justify-content:space-between;font-size:12.5px;font-weight:700;color:var(--MUTED)"><span>Level ${lvl+1} → ${lvl+2}</span><span>noch ${30-into} Po-Sätze</span></div>
   <div class="bar" style="margin-top:6px;height:8px"><i style="width:${into/30*100}%"></i></div></div>
   <div style="margin-top:12px"><div style="display:flex;justify-content:space-between;font-size:12.5px;font-weight:700;color:var(--MUTED)"><span>Diese Woche: ${week} Po-Sätze</span><span>Ziel 12+</span></div>
@@ -445,7 +446,7 @@ function plan(){
   <div class="dim" style="font-size:12.5px;margin-top:8px">${bk}</div>
   <button class="btn2 acc" data-a="exp">💾 Sicherung speichern</button><button class="btn2" data-a="imp">Sicherung laden</button>
   <button class="btn2 ghost" data-a="preset">Plan auf Anfang zurücksetzen</button></div>
-  <div class="dim" style="font-size:11px;text-align:center;margin-top:16px">Version 2.4</div>`;
+  <div class="dim" style="font-size:11px;text-align:center;margin-top:16px">Version 2.5</div>`;
 }
 const isStandalone=()=>window.navigator.standalone||matchMedia('(display-mode: standalone)').matches;
 // ---------- Sheets ----------
